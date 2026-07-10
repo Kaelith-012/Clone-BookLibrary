@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library</title>
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js untuk grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <!-- ============================================
+         SIDEBAR NAVIGASI
+         ============================================ -->
+    <aside id="sidebar">
+        <!-- Logo perpustakaan -->
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-book-open"></i></div>
+            <div class="logo-text">Clone-BookLibrary</div>
+        </div>
+        <!-- Menu navigasi -->
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                <i class="fas fa-th-large"></i><span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-page="buku" onclick="navigateTo('buku')">
+                <i class="fas fa-book"></i><span>Data Buku</span>
+            </div>
+            <div class="nav-item" data-page="anggota" onclick="navigateTo('anggota')">
+                <i class="fas fa-users"></i><span>Anggota</span>
+            </div>
+            <div class="nav-item" data-page="kategori" onclick="navigateTo('kategori')">
+                <i class="fas fa-tags"></i><span>Kategori</span>
+            </div>
+            <div class="nav-label">Transaksi</div>
+            <div class="nav-item" data-page="peminjaman" onclick="navigateTo('peminjaman')">
+                <i class="fas fa-hand-holding"></i><span>Peminjaman</span>
+            </div>
+            <div class="nav-item" data-page="pengembalian" onclick="navigateTo('pengembalian')">
+                <i class="fas fa-rotate-left"></i><span>Pengembalian</span>
+            </div>
+            <div class="nav-item" data-page="riwayat" onclick="navigateTo('riwayat')">
+                <i class="fas fa-clock-rotate-left"></i><span>Riwayat</span>
+            </div>
+        </nav>
+        <!-- Footer sidebar -->
+        <div class="sidebar-footer">&copy; 2024 Perpustakaan Digital</div>
+    </aside>
+
+    <!-- Overlay untuk sidebar di mobile -->
+    <div id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+    <!-- ============================================
+         MAIN WRAPPER (Navbar + Content)
+         ============================================ -->
+    <div id="main-wrapper">
+        <!-- Navbar atas -->
+        <header id="navbar">
+            <div class="navbar-left">
+                <button id="btn-toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="navbar-title" id="navbar-title">Dashboard</h1>
+            </div>
+            <div class="navbar-right">
+    <span class="navbar-date" id="navbar-date"></span>
+
+<div class="profile-container">
+        <div class="navbar-avatar" onclick="toggleProfile()">
+            <i class="fas fa-user"></i>
+        </div>
+
+        <div class="profile-popup" id="profile-popup">
+        <div class="profile-header">
+            <div class="profile-photo">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <div>
+                <h4 id="profile-name"></h4>
+                <small id="profile-role"></small>
+            </div>
+        </div>
+
+        <hr>
+
+        <p>
+            <i class="fas fa-envelope"></i>
+            <span id="profile-email"></span>
+        </p>
+
+        <p>
+            <i class="fas fa-id-card"></i>
+            <span id="profile-id"></span>
+        </p>
+
+        <hr>
+
+        <button class="profile-btn">
+            <i class="fas fa-key"></i>
+            Ganti Password
+        </button>
+
+        <button class="profile-btn logout" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </button>
+
+    </div>
+</div>
+</div>
+        </header>
+
+        <!-- Konten halaman -->
+        <main id="content">
+
+            <!-- ========== HALAMAN DASHBOARD ========== -->
+            <section id="page-dashboard" class="page-section active">
+                <!-- Kartu statistik -->
+                <div class="stats-grid" id="stats-grid"></div>
+                <!-- Grafik -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h4><i class="fas fa-chart-bar" style="color:var(--primary);margin-right:8px"></i>Buku Per Kategori</h4>
+                        <canvas id="chart-kategori" height="220"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4><i class="fas fa-chart-pie" style="color:var(--primary);margin-right:8px"></i>Status Ketersediaan Buku</h4>
+                        <canvas id="chart-status" height="220"></canvas>
+                    </div>
+                    <div class="chart-card chart-full">
+                        <h4><i class="fas fa-chart-line" style="color:var(--primary);margin-right:8px">Aktivitas Peminjaman 6 Bulan Terakhir</i></h4>
+                        <canvas id="chart-aktivitas" height="100"></canvas>
+                    </div>
+                </div>
+                <!-- Aktivitas terbaru -->
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <h4 style="font-size:15px;font-weight:700"><i class="fas fa-bolt" style="color:var(--warning);margin-right:8px"></i>Aktivitas Terbaru</h4>
+                    </div>
+                    <div style="padding:0 22px 22px">
+                        <ul class="activity-list" id="activity-list"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN DATA BUKU ========== -->
+            <section id="page-buku" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <button class="btn btn-primary btn-sm" onclick="openBukuModal()"><i class="fas fa-plus"></i> Tambah Buku</button>
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari buku..." oninput="searchBuku(this.value)"></div>
+                        <select id="filter-kategori-buku" onchange="filterBukuKategori(this.value)"><option value="">Semua Kategori</option></select>
+                        <select id="filter-status-buku" onchange="filterBukuStatus(this.value)">
+                            <option value="">Semua Status</option>
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Habis">Habis</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr>
+                        <th>ID</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Kategori</th><th>Stok</th><th>Status</th><th>Aksi</th>
+                    </tr></thead><tbody id="tbody-buku"></tbody></table></div>
+                    <div class="pagination-wrapper" id="pagination-buku"></div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN ANGGOTA ========== -->
+            <section id="page-anggota" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <button class="btn btn-primary btn-sm" onclick="openAnggotaModal()"><i class="fas fa-plus"></i> Tambah Anggota</button>
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari anggota..." oninput="searchAnggota(this.value)"></div>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr>
+                        <th>ID</th><th>Nama</th><th>Jenis Kelamin</th><th>Alamat</th><th>No. HP</th><th>Email</th><th>Aksi</th>
+                    </tr></thead><tbody id="tbody-anggota"></tbody></table></div>
+                    <div class="pagination-wrapper" id="pagination-anggota"></div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN KATEGORI ========== -->
+            <section id="page-kategori" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <button class="btn btn-primary btn-sm" onclick="openKategoriModal()"><i class="fas fa-plus"></i> Tambah Kategori</button>
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari kategori..." oninput="searchKategori(this.value)"></div>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr>
+                        <th>ID</th><th>Nama Kategori</th><th>Deskripsi</th><th>Jumlah Buku</th><th>Aksi</th>
+                    </tr></thead><tbody id="tbody-kategori"></tbody></table></div>
+                    <div class="pagination-wrapper" id="pagination-kategori"></div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN PEMINJAMAN ========== -->
+            <section id="page-peminjaman" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <button class="btn btn-primary btn-sm" onclick="openPeminjamanModal()"><i class="fas fa-plus"></i> Tambah Peminjaman</button>
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari peminjaman..." oninput="searchPeminjaman(this.value)"></div>
+                        <select id="filter-status-peminjaman" onchange="filterPeminjamanStatus(this.value)">
+                            <option value="">Semua Status</option>
+                            <option value="Dipinjam">Dipinjam</option>
+                            <option value="Dikembalikan">Dikembalikan</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr>
+                        <th>ID</th><th>Anggota</th><th>Judul Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th>
+                    </tr></thead><tbody id="tbody-peminjaman"></tbody></table></div>
+                    <div class="pagination-wrapper" id="pagination-peminjaman"></div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN PENGEMBALIAN ========== -->
+            <section id="page-pengembalian" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar">
+                        <button class="btn btn-success btn-sm" 
+                        onclick="renderPengembalian()">
+                            Refresh
+                        </button>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i><input type="text" placeholder="Cari pengembalian..." oninput="searchPengembalian(this.value)">
+                        </div>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr>
+                        <th>ID</th>
+                        <th>Anggota</th>
+                        <th>Judul Buku</th>
+                        <th>Tgl Pinjam</th>
+                        <th>Tgl Kembali</th>
+                        <th>Tgl Dikembalikan</th>
+                        <th>Terlambat</th><th>Denda</th>
+                        <th>Status</th><th>Aksi</th>
+                    </tr>
+                    </thead><tbody id="tbody-pengembalian"></tbody></table></div>
+                    <div class="pagination-wrapper" id="pagination-pengembalian"></div>
+                </div>
+            </section>
+
+            <!-- ========== HALAMAN RIWAYAT ========== -->
+            <section id="page-riwayat" class="page-section">
+                <div class="table-card">
+                    <div class="table-toolbar" style="flex-wrap:wrap;gap:10px">
+                        <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Cari riwayat..." oninput="searchRiwayat(this.value)"></div>
+                        <div class="filter-group">
+                            <input type="date" id="filter-tgl-riwayat" onchange="filterRiwayat()" title="Filter tanggal">
+                            <select id="filter-bulan-riwayat" onchange="filterRiwayat()">
+                                <option value="">Semua Bulan</option>
+                                <option value="01">Januari</option><option value="02">Februari</option>
+                                <option value="03">Maret</option><option value="04">April</option>
+                                <option value="05">Mei</option><option value="06">Juni</option>
+                                <option value="07">Juli</option><option value="08">Agustus</option>
+                                <option value="09">September</option><option value="10">Oktober</option>
+                                <option value="11">November</option><option value="12">Desember</option>
+                            </select>
+                            <select id="filter-tahun-riwayat" onchange="filterRiwayat()"><option value="">Semua Tahun</option></select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Anggota</th>
+                                    <th>Judul Buku</th>
+                                    <th>Tgl Pinjam</th>
+                                    <th>Tgl Kembali</th>
+                                    <th>Tgl Dikembalikan</th>
+                                    <th>Lama Pinjam</th>
+                                    <th>Denda</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-riwayat"></tbody>
+                        </table></div>
+                    <div class="pagination-wrapper" id="pagination-riwayat"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ============================================
+         MODAL UMUM
+         ============================================ -->
+    <div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+        <div id="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         DIALOG KONFIRMASI
+         ============================================ -->
+    <div id="confirm-overlay">
+        <div id="confirm-box">
+            <div class="confirm-icon" id="confirm-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h4 id="confirm-title">Konfirmasi Hapus</h4>
+            <p id="confirm-message">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="confirm-btns">
+                <button class="btn btn-outline" id="confirm-cancel" onclick="closeConfirm()">Batal</button>
+                <button class="btn btn-danger" id="confirm-ok">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         LOADING OVERLAY
+         ============================================ -->
+    <div id="loading-overlay"><div class="spinner"></div></div>
+
+    <!-- ============================================
+         TOAST CONTAINER
+         ============================================ -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================
+         JAVASCRIPT UTAMA
+         ============================================ -->
+    <script src="dashboard.js"></script>
+</body>
+</html>
